@@ -12,14 +12,12 @@ import {
   LndInvoiceRequest,
 } from "@/types/lnd";
 
-const DEFAULT_CONFIG: LndConfig = {
-  rpcServer: process.env.LND_RPC_SERVER || "localhost:10001",
-  tlsCertPath:
-    process.env.LND_CERT_PATH ||
-    "/Users/theophilus/.polar/networks/2/volumes/lnd/alice/tls.cert",
-  macaroonPath:
-    process.env.LND_MACAROON_PATH ||
-    "/Users/theophilus/.polar/networks/2/volumes/lnd/alice/data/chain/bitcoin/regtest/admin.macaroon",
+const DEFAULT_CONFIG = {
+  rpcServer: "localhost:10009",
+  tlsCertPath: "/home/erpuser/.lnd/tls.cert",
+  macaroonPath: "/home/erpuser/.lnd/data/chain/bitcoin/regtest/admin.macaroon",
+  network: "regtest",
+  timeout: 30000,
 };
 
 export class LndClient {
@@ -48,19 +46,19 @@ export class LndClient {
         metadata.add("macaroon", macaroon);
 
         const macaroonCreds = grpc.credentials.createFromMetadataGenerator(
-          (_context, callback) => callback(null, metadata)
+          (_context, callback) => callback(null, metadata),
         );
 
         // Combine the credentials only if we have both SSL and macaroon
         credentials = grpc.credentials.combineChannelCredentials(
           sslCreds,
-          macaroonCreds
+          macaroonCreds,
         );
       } catch (error: unknown) {
         const err = error as Error;
         console.warn(
           "Macaroon file not found, using SSL credentials only:",
-          err.message
+          err.message,
         );
         credentials = sslCreds;
       }
@@ -68,7 +66,7 @@ export class LndClient {
       const err = error as Error;
       console.warn(
         "TLS certificate not found, using insecure credentials:",
-        err.message
+        err.message,
       );
       credentials = grpc.credentials.createInsecure();
     }
@@ -86,7 +84,7 @@ export class LndClient {
     const lnrpc = protoDescriptor.lnrpc as unknown as {
       Lightning: new (
         host: string,
-        credentials: grpc.ChannelCredentials
+        credentials: grpc.ChannelCredentials,
       ) => LightningService;
     };
 
@@ -103,11 +101,11 @@ export class LndClient {
   async createInvoice(
     amount: number,
     memo: string,
-    expiry: number = 3600
+    expiry: number = 3600,
   ): Promise<LndInvoice> {
     try {
       const call = promisify<LndInvoiceRequest, LndInvoice>(
-        this.services.lightning.addInvoice
+        this.services.lightning.addInvoice,
       ).bind(this.services.lightning);
 
       const invoice = await call({
@@ -127,7 +125,7 @@ export class LndClient {
   async checkInvoiceStatus(rHash: Buffer): Promise<LndInvoice> {
     try {
       const call = promisify<{ r_hash: Buffer }, LndInvoice>(
-        this.services.lightning.lookupInvoice
+        this.services.lightning.lookupInvoice,
       ).bind(this.services.lightning);
       return await call({ r_hash: rHash });
     } catch (error) {
@@ -140,7 +138,7 @@ export class LndClient {
   async getInfo(): Promise<NodeInfo> {
     try {
       const call = promisify<Record<string, never>, NodeInfo>(
-        this.services.lightning.getInfo
+        this.services.lightning.getInfo,
       ).bind(this.services.lightning);
       return await call({});
     } catch (error) {

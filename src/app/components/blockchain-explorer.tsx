@@ -124,7 +124,7 @@ function Block({
         "relative p-4 rounded-lg border transition-all cursor-pointer min-w-[200px] w-[200px]",
         isSelected
           ? "bg-zinc-100 border-zinc-300 shadow-sm"
-          : "bg-white border-zinc-200 hover:border-zinc-300"
+          : "bg-white border-zinc-200 hover:border-zinc-300",
       )}
     >
       <div className="text-center">
@@ -223,7 +223,7 @@ function BlockDetails({ block }: { block: BlockData | null }) {
               const totalOutput =
                 tx.vout?.reduce(
                   (sum, output) => sum + (output.value || 0),
-                  0
+                  0,
                 ) || 0;
 
               return (
@@ -275,25 +275,25 @@ function MempoolStats({ mempoolData }: { mempoolData: MempoolData | null }) {
 
   const unconfirmedTxs = Object.keys(mempoolData.transactions).length;
   const memoryUsage = `${(mempoolData.info.usage / (1024 * 1024)).toFixed(
-    1
+    1,
   )} MB`;
   const minFee = `${(mempoolData.info.mempoolminfee * 100000000).toFixed(
-    1
+    1,
   )} sat/vB`;
   const medianFee = `${(mempoolData.info.minrelaytxfee * 100000000).toFixed(
-    1
+    1,
   )} sat/vB`;
 
   const feeRates = {
     low: `${(mempoolData.info.mempoolminfee * 100000000).toFixed(1)} sat/vB`,
     medium: `${(mempoolData.info.minrelaytxfee * 100000000 * 2).toFixed(
-      1
+      1,
     )} sat/vB`,
     high: `${(mempoolData.info.minrelaytxfee * 100000000 * 4).toFixed(
-      1
+      1,
     )} sat/vB`,
     priority: `${(mempoolData.info.minrelaytxfee * 100000000 * 8).toFixed(
-      1
+      1,
     )} sat/vB`,
   };
 
@@ -387,6 +387,14 @@ export function BlockchainExplorer() {
       const blocksData = await blocksResponse.json();
       const mempoolData = await mempoolResponse.json();
 
+      // 🛡️ FIX: Check if blocksData is an array before using .map()
+      if (!Array.isArray(blocksData)) {
+        setBlocks([]);
+        setMempoolData(null);
+        setLoading(false);
+        return;
+      }
+
       // Transform block data to match UI expectations
       const transformedBlocks = blocksData.map((block: ApiBlockData) => ({
         height: block.height,
@@ -400,10 +408,17 @@ export function BlockchainExplorer() {
         fees: block.stats?.totalfee || 0,
       }));
 
-      // Transform mempool data
+      // Transform mempool data safely
       const transformedMempool: MempoolData = {
-        info: mempoolData.info,
-        transactions: mempoolData.transactions,
+        info: mempoolData?.info || {
+          size: 0,
+          bytes: 0,
+          usage: 0,
+          maxmempool: 0,
+          mempoolminfee: 0,
+          minrelaytxfee: 0,
+        },
+        transactions: mempoolData?.transactions || {},
       };
 
       setBlocks(transformedBlocks);
@@ -416,6 +431,9 @@ export function BlockchainExplorer() {
     } catch (error) {
       console.error("Error fetching data:", error);
       toast.error("Failed to fetch blockchain data");
+      // Set empty state on error
+      setBlocks([]);
+      setMempoolData(null);
     } finally {
       setLoading(false);
     }
@@ -462,7 +480,7 @@ export function BlockchainExplorer() {
         `/api/bitcoin/search?q=${encodeURIComponent(searchQuery.trim())}`,
         {
           signal: abortController.signal,
-        }
+        },
       );
       const data = await response.json();
 
@@ -472,7 +490,7 @@ export function BlockchainExplorer() {
           setSearchResults(data.results);
           // If we found a block, select it
           const blockResult = data.results.find(
-            (r: SearchResult) => r.type === "block"
+            (r: SearchResult) => r.type === "block",
           );
           if (blockResult) {
             const block = blockResult.data as BlockInfo;
@@ -480,7 +498,7 @@ export function BlockchainExplorer() {
               (sum, tx) =>
                 sum +
                 tx.vout.reduce((voutSum, vout) => voutSum + vout.value, 0),
-              0
+              0,
             );
             // Convert BlockInfo to BlockData
             setSelectedBlock({
@@ -544,7 +562,7 @@ export function BlockchainExplorer() {
     <div className="p-4 md:p-6">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-zinc-900">
-          Bitcoin Blockchain (signet)
+          Bitcoin Blockchain (regtest)
         </h1>
         <form onSubmit={handleSearch} className="relative max-w-md">
           <Input
@@ -558,7 +576,7 @@ export function BlockchainExplorer() {
             type="submit"
             className={cn(
               "absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1 text-sm bg-zinc-900 text-white rounded-md hover:bg-zinc-800",
-              isSearching && "opacity-50 cursor-not-allowed"
+              isSearching && "opacity-50 cursor-not-allowed",
             )}
             disabled={isSearching}
           >
@@ -624,7 +642,7 @@ export function BlockchainExplorer() {
                             <button
                               onClick={() =>
                                 router.push(
-                                  `/tx/${(result.data as TransactionInfo).txid}`
+                                  `/tx/${(result.data as TransactionInfo).txid}`,
                                 )
                               }
                               className="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1 cursor-pointer"
@@ -643,7 +661,7 @@ export function BlockchainExplorer() {
                           <button
                             onClick={() =>
                               handleAddressClick(
-                                (result.data as AddressResult).address
+                                (result.data as AddressResult).address,
                               )
                             }
                             className="font-mono text-sm hover:text-blue-600"
@@ -664,15 +682,15 @@ export function BlockchainExplorer() {
                                       .witness_version
                                   }`
                                 : (result.data as AddressResult).isscript
-                                ? "Script"
-                                : "Legacy"}
+                                  ? "Script"
+                                  : "Legacy"}
                             </span>
                           </div>
                           <div>
                             <span className="text-zinc-500">Balance:</span>{" "}
                             <span className="text-zinc-900 font-mono">
                               {(result.data as AddressResult).balance.toFixed(
-                                8
+                                8,
                               )}{" "}
                               BTC
                             </span>
@@ -704,7 +722,7 @@ export function BlockchainExplorer() {
                           <button
                             onClick={() =>
                               handleAddressClick(
-                                (result.data as AddressResult).address
+                                (result.data as AddressResult).address,
                               )
                             }
                             className="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1 cursor-pointer"
@@ -731,7 +749,7 @@ export function BlockchainExplorer() {
             "absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 p-2 rounded-full bg-white border border-zinc-200 shadow-sm hover:border-zinc-300 z-10",
             currentPage === 0
               ? "opacity-50 cursor-not-allowed"
-              : "cursor-pointer"
+              : "cursor-pointer",
           )}
         >
           <ChevronLeft className="h-4 w-4 text-zinc-600" />

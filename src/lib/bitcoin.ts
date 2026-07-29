@@ -20,38 +20,56 @@ export interface BitcoinConfig extends ClientConfig {
 
 // Default configuration for Bitcoin Core
 const DEFAULT_CONFIG: BitcoinConfig = {
-  network: "signet",
-  username: "btrustbuildersrpc",
-  password: "btrustbuilderspass",
-  host: "165.22.121.70",
-  port: 38332,
+  network: "regtest",
+  username: "bitcoinrpc",
+  password: "your_password_here",
+  host: "127.0.0.1",
+  port: 18443,
   timeout: 30000,
-  // version: "28.0.0",
 };
 
 export class BitcoinClient {
   // Use a more specific type assertion that includes all the methods we need
   private client: Client & {
     getBlockCount(): Promise<number>;
-    getNewAddress(label?: string, type?: "legacy" | "p2sh-segwit" | "bech32"): Promise<string>;
-    sendToAddress(address: string, amount: number, comment?: string): Promise<string>;
+    getNewAddress(
+      label?: string,
+      type?: "legacy" | "p2sh-segwit" | "bech32",
+    ): Promise<string>;
+    sendToAddress(
+      address: string,
+      amount: number,
+      comment?: string,
+    ): Promise<string>;
     generateToAddress(blocks: number, address: string): Promise<string[]>;
     getTransaction(txid: string): Promise<TransactionDetails>;
     getBalance(minconf?: number): Promise<number>;
-    listUnspent(minconf?: number, maxconf?: number): Promise<UnspentTransaction[]>;
-    createRawTransaction(inputs: TxInput[], outputs: Record<string, number>): Promise<string>;
+    listUnspent(
+      minconf?: number,
+      maxconf?: number,
+    ): Promise<UnspentTransaction[]>;
+    createRawTransaction(
+      inputs: TxInput[],
+      outputs: Record<string, number>,
+    ): Promise<string>;
     signRawTransactionWithWallet(txHex: string): Promise<SignedTransaction>;
     sendRawTransaction(txHex: string): Promise<string>;
     getBlock(hash: string, verbosity?: number): Promise<Block>;
     getBlockHash(height: number): Promise<string>;
     validateAddress(address: string): Promise<AddressValidation>;
-    listTransactions(count?: number, skip?: number): Promise<TransactionDetails[]>;
+    listTransactions(
+      count?: number,
+      skip?: number,
+    ): Promise<TransactionDetails[]>;
     getWalletInfo(): Promise<WalletInfo>;
     getPeerInfo(): Promise<PeerInfo[]>;
     getNetworkInfo(): Promise<NetworkInfo>;
     getMempoolInfo(): Promise<MempoolInfo>;
     getRawMempool(verbose?: boolean): Promise<RawMempool>;
-    getRawTransaction(txid: string, verbose?: boolean): Promise<string | TransactionInfo>;
+    getRawTransaction(
+      txid: string,
+      verbose?: boolean,
+    ): Promise<string | TransactionInfo>;
   };
   readonly network: string;
 
@@ -82,7 +100,7 @@ export class BitcoinClient {
    */
   async getNewAddress(
     type: "legacy" | "p2sh-segwit" | "bech32" = "bech32",
-    label?: string
+    label?: string,
   ): Promise<string> {
     return this.client.getNewAddress(label, type);
   }
@@ -95,7 +113,7 @@ export class BitcoinClient {
   async sendToAddress(
     address: string,
     amount: number,
-    comment?: string
+    comment?: string,
   ): Promise<string> {
     return this.client.sendToAddress(address, amount, comment);
   }
@@ -134,7 +152,7 @@ export class BitcoinClient {
    */
   async listUnspent(
     minconf = 0,
-    maxconf = 9999999
+    maxconf = 9999999,
   ): Promise<UnspentTransaction[]> {
     return this.client.listUnspent(minconf, maxconf);
   }
@@ -146,7 +164,7 @@ export class BitcoinClient {
    */
   async createRawTransaction(
     inputs: TxInput[],
-    outputs: Record<string, number>
+    outputs: Record<string, number>,
   ): Promise<string> {
     return this.client.createRawTransaction(inputs, outputs);
   }
@@ -156,7 +174,7 @@ export class BitcoinClient {
    * @param txHex - Raw transaction hex
    */
   async signRawTransactionWithWallet(
-    txHex: string
+    txHex: string,
   ): Promise<SignedTransaction> {
     return this.client.signRawTransactionWithWallet(txHex);
   }
@@ -178,7 +196,7 @@ export class BitcoinClient {
   async fundAddress(
     address: string,
     amount: number,
-    confirmations = 6
+    confirmations = 6,
   ): Promise<void> {
     const txid = await this.sendToAddress(address, amount);
     const minerAddress = await this.getNewAddress();
@@ -237,7 +255,7 @@ export class BitcoinClient {
    */
   async getRawTransaction(
     txid: string,
-    verbose = true
+    verbose = true,
   ): Promise<string | TransactionInfo> {
     return this.client.getRawTransaction(txid, verbose);
   }
