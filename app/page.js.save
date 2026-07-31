@@ -1,0 +1,83 @@
+'use client';
+iport { useState } from 'react';
+import Header from '@/components/Header';
+import ItemCard from '@/components/ItemCard';
+import CheckoutModal from '@/components/CheckoutModal';
+
+// Mock data
+const items = [
+  {
+    id: "item-1",
+    title: "Ethio-Tech SVG Heritage Logo Pack",
+    category: "Design",
+    country: "Ethiopia",
+    flag: "🇪🇹",
+    seller: "Abebe Tech Lab (Addis Ababa)",
+    price_sats: 2500,
+    description: "50 custom vector icons inspired by traditional Ethiopian art.",
+    digital_asset_url: "#"
+  },
+  {
+    id: "item-2",
+    title: "Python Script Debugging & Code Review",
+    category: "Development",
+    country: "Kenya",
+    flag: "🇰🇪",
+    seller: "Nanjala Devs (Nairobi)",
+    price_sats: 5000,
+    description: "30-minute async review for Django/Express backend code.",
+    digital_asset_url: "#"
+  },
+  {
+    id: "item-3",
+    title: "Nollywood Style Audio Sound Effects Pack",
+    category: "Audio",
+    country: "Nigeria",
+    flag: "🇳🇬",
+    seller: "Chidi Beats (Lagos)",
+    price_sats: 3500,
+    description: "100+ royalty-free Afrobeat drums and cinematic sound FX.",
+    digital_asset_url: "#"
+  },
+  {
+    id: "item-4",
+    title: "English-to-Swahili Localized Copywriting",
+    category: "Translation",
+    country: "Tanzania",
+    flag: "🇹🇿",
+    seller: "Baraka Translations (Dar es Salaam)",
+    price_sats: 4000,
+    description: "Professional translation of 500-word app descriptions.",
+    digital_asset_url: "#"
+  }
+];
+
+export default function Home() {
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleBuy = (item) => {
+    setSelectedItem(item);
+    setIsModalOpen(true);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900/20 to-gray-900">
+      <Header />
+      <main className="max-w-7xl mx-auto px-4 py-8">
+        <h1 className="text-3xl font-bold text-white mb-2">Borderless Digital Marketplace</h1>
+        <p className="text-gray-400 mb-8">Pan-African services priced in Satoshis ⚡️</p>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {items.map(item => (
+            <ItemCard key={item.id} item={item} onBuy={handleBuy} />
+          ))}
+        </div>
+      </main>
+      <CheckoutModal
+        item={selectedItem}
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
+    </div>
+  );
+}
