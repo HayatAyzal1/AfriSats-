@@ -1,0 +1,116 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: afrisats-db
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: afrisats
+      POSTGRES_PASSWORD: afrisats
+      POSTGRES_DB: afrisats
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U afrisats"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  lnbits:
+    image: lnbits/lnbits:latest
+    container_name: afrisats-lnbits
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      LNBITS_BACKEND_WALLET_CLASS: LndRestWallet
+      LND_REST_ENDPOINT: https://lnd:8080
+      LND_REST_CERT: /lnd/tls.cert
+      LND_REST_MACAROON: /lnd/admin.macaroon
+      LNBITS_DATABASE_URL: postgres://lnbits:lnbits@lnbits-db:5432/lnbits
+      LNBITS_SITE_TITLE: AfriSats LNbits
+      LNBITS_ALLOW_EXTENSIONS: false
+    depends_on:
+      lnbits-db:
+        condition: service_healthy
+      lnd:
+        condition: service_started
+    volumes:
+      - lnd-data:/lnd:ro
+
+  lnbits-db:
+    image: postgres:16-alpine
+    container_name: afrisats-lnbits-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lnbits
+      POSTGRES_PASSWORD: lnbits
+      POSTGRES_DB: lnbits
+    volumes:
+      - lnbits-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lnbits"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  lnd:
+    image: niteshbalusu11/lnd:v0.18.5-beta
+    container_name: afrisats-lnd
+    restart: unless-stopped
+    ports:
+      - "10009:10009"
+      - "9735:9735"
+      - "8080:8080"
+    volumes:
+      - lnd-data:/root/.lnd
+    command:
+      - "--bitcoin.active"
+      - "--bitcoin.regtest"
+      - "--bitcoin.node=bitcoind"
+      - "--bitcoind.rpcuser=regtest"
+      - "--bitcoind.rpcpass=regtest"
+      - "--bitcoind.zmqpubrawblock=tcp://bitcoind:28332"
+      - "--bitcoind.zmqpubrawtx=tcp://bitcoind:28333"
+      - "--lnd.admin-macaroon-path=/root/.lnd/data/chain/bitcoin/regtest/admin.macaroon"
+      - "--rpclisten=0.0.0.0:10009"
+      - "--restlisten=0.0.0.0:8080"
+      - "--listen=0.0.0.0:9735"
+    depends_on:
+      bitcoind:
+        condition: service_healthy
+
+  bitcoind:
+    image: niteshbalusu11/bitcoind:28.1
+    container_name: afrisats-bitcoind
+    restart: unless-stopped
+    ports:
+      - "18443:18443"
+      - "18444:18444"
+      - "28332:28332"
+      - "28333:28333"
+    volumes:
+      - bitcoind-data:/home/bitcoin/.bitcoin
+    command:
+      - "-regtest"
+      - "-rpcuser=regtest"
+      - "-rpcpassword=regtest"
+      - "-rpcallowip=0.0.0.0/0"
+      - "-rpcbind=0.0.0.0"
+      - "-zmqpubrawblock=tcp://0.0.0.0:28332"
+      - "-zmqpubrawtx=tcp://0.0.0.0:28333"
+      - "-txindex=1"
+      - "-fallbackfee=0.0002"
+    healthcheck:
+      test: ["CMD-SHELL", "bitcoin-cli -regtest -rpcuser=regtest -rpcpassword=regtest getblockchaininfo"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  pgdata:
+  lnbits-pgdata:
+  lnd-data:
+  bitcoind-data:

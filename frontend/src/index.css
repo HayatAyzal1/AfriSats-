@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+@theme {
+  --color-afri-dark: #0B0B14;
+  --color-afri-surface: #14142B;
+  --color-afri-surface-light: #1E1E3F;
+  --color-afri-border: #2A2A45;
+  --color-afri-text: #F5F5F7;
+  --color-afri-muted: #8E8EA0;
+  --color-afri-orange: #F7931A;
+  --color-afri-amber: #FFB347;
+  --color-afri-gold: #F59E0B;
+  --color-afri-green: #34D399;
+  --color-afri-red: #EF4444;
+  --color-afri-indigo: #4F46E5;
+
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-glow: glow 2s ease-in-out infinite alternate;
+  --animate-fade-in: fadeIn 0.6s ease-out forwards;
+  --animate-slide-up: slideUp 0.5s ease-out forwards;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+  }
+  @keyframes glow {
+    from { box-shadow: 0 0 20px rgba(247, 147, 26, 0.2); }
+    to { box-shadow: 0 0 40px rgba(247, 147, 26, 0.4); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@layer base {
+  * { @apply border-afri-border/30; }
+  body {
+    @apply bg-afri-dark text-afri-text font-sans antialiased;
+  }
+  ::selection { @apply bg-afri-orange/30 text-white; }
+  ::-webkit-scrollbar { @apply w-2; }
+  ::-webkit-scrollbar-track { @apply bg-afri-dark; }
+  ::-webkit-scrollbar-thumb { @apply bg-afri-border rounded-full hover:bg-afri-surface-light; }
+}
+
+@layer utilities {
+  .gradient-text {
+    @apply bg-gradient-to-r from-afri-orange via-afri-amber to-afri-gold bg-clip-text text-transparent;
+  }
+  .gradient-border {
+    @apply border border-transparent bg-clip-border;
+    background-image: linear-gradient(var(--color-afri-dark), var(--color-afri-dark)), linear-gradient(135deg, #F7931A, #FFB347, #F59E0B);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+  }
+  .card-glow:hover {
+    box-shadow: 0 0 30px rgba(247, 147, 26, 0.15), 0 0 60px rgba(247, 147, 26, 0.05);
+  }
+  .bg-grid {
+    background-image: linear-gradient(rgba(247, 147, 26, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(247, 147, 26, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+}
